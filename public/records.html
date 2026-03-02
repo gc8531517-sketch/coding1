@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投票记录 - 在线投票系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="records-header">
+      <h1>投票记录</h1>
+      <a href="index.html" class="btn btn-ghost">返回首页</a>
+    </header>
+
+    <section class="section">
+      <div id="recordsContent" class="records-table-wrap">
+        <p class="empty-state">加载中…</p>
+      </div>
+    </section>
+  </div>
+  <script>
+    const API = '/api';
+    async function request(url) {
+      const res = await fetch(API + url);
+      if (!res.ok) throw new Error(res.statusText);
+      return res.json();
+    }
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+    function formatDate(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('zh-CN');
+      } catch (_) { return iso; }
+    }
+    async function load() {
+      const el = document.getElementById('recordsContent');
+      try {
+        const polls = await request('/records');
+        if (polls.length === 0) {
+          el.innerHTML = '<p class="empty-state">暂无投票记录</p>';
+          return;
+        }
+        el.innerHTML = `
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>投票标题</th>
+                <th>选项与票数</th>
+                <th>总票数</th>
+                <th>创建时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${polls.map(p => {
+                const total = p.totalVotes || p.votes.reduce((a, b) => a + b, 0);
+                const optionsHtml = p.options.map((opt, i) => {
+                  const v = p.votes[i] || 0;
+                  const pct = total ? ((v / total) * 100).toFixed(1) : 0;
+                  return `<div class="records-option"><span>${escapeHtml(opt)}</span><span>${v} 票 (${pct}%)</span></div>`;
+                }).join('');
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(p.title)}</strong></td>
+                    <td><div class="records-option-list">${optionsHtml}</div></td>
+                    <td>${total}</td>
+                    <td class="records-meta">${formatDate(p.createdAt)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        el.innerHTML = '<p class="empty-state">加载失败：' + escapeHtml(e.message) + '</p>';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

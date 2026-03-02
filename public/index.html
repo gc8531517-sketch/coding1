@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线投票系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>在线投票</h1>
+      <p class="tagline">创建投票 · 参与投票 · 查看结果</p>
+      <a href="records.html" class="link-records">投票记录</a>
+    </header>
+
+    <main class="main">
+      <section class="section create-section">
+        <h2>创建新投票</h2>
+        <form id="createForm" class="form">
+          <label>
+            <span>投票标题</span>
+            <input type="text" id="pollTitle" placeholder="例如：本周团建去哪里？" required>
+          </label>
+          <label>
+            <span>选项（每行一个）</span>
+            <textarea id="pollOptions" rows="4" placeholder="选项A&#10;选项B&#10;选项C" required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">创建投票</button>
+        </form>
+      </section>
+
+      <section class="section list-section">
+        <h2>投票列表</h2>
+        <div id="pollList" class="poll-list"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <button type="button" class="modal-close" aria-label="关闭">&times;</button>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
